@@ -2,7 +2,7 @@ package com.vulinh.exception;
 
 import com.vulinh.utils.validator.ApplicationError;
 import java.io.Serial;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Represents an application-specific exception related to data validation errors.
@@ -43,5 +43,27 @@ public class ApplicationValidationException extends ApplicationException {
       Throwable throwable,
       Object... args) {
     super(message, applicationError, throwable, args);
+  }
+
+  /**
+   * Constructs a new application exception with the specified details, a root cause, and additional
+   * data for clients.
+   *
+   * <p>{@code args} is deliberately a plain array rather than varargs, to keep calls to the varargs
+   * constructors unambiguous.
+   *
+   * @param message The error message for logging purposes - not to be displayed to clients
+   * @param applicationError The application error object providing error code and display message
+   * @param throwable The root cause of this exception, may be {@code null}
+   * @param data Additional immutable data exposed to clients, may be {@code null}
+   * @param args Arguments for message interpolation in display messages, may be {@code null}
+   */
+  public ApplicationValidationException(
+      String message,
+      @NonNull ApplicationError applicationError,
+      Throwable throwable,
+      Object data,
+      Object[] args) {
+    super(message, applicationError, throwable, data, args);
   }
 }

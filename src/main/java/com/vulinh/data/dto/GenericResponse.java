@@ -48,14 +48,13 @@ public record GenericResponse<T>(String errorCode, String displayMessage, T data
   /**
    * Build an error response from an {@link ApplicationException}. The error code is taken from the
    * exception's {@link ApplicationError} and the display message is localized using the exception's
-   * arguments.
+   * arguments. The payload is the exception's {@link ApplicationException#getData() data}, if any.
    *
    * @param applicationException the exception to translate
-   * @param <T> the (typically unused) payload type
-   * @return an error-coded {@link GenericResponse} with no payload
+   * @return an error-coded {@link GenericResponse}, carrying the exception's data as payload
    */
-  public static <T> GenericResponse<T> toError(ApplicationException applicationException) {
-    return GenericResponse.<T>builder(applicationException).build();
+  public static GenericResponse<Object> toError(ApplicationException applicationException) {
+    return builder(applicationException).build();
   }
 
   /**
@@ -110,21 +109,21 @@ public record GenericResponse<T>(String errorCode, String displayMessage, T data
   }
 
   /**
-   * Start a {@link Builder} pre-populated with the error code and localized display message of the
-   * given {@link ApplicationException}. The payload stays unset; call {@link Builder#data(Object)}
-   * if you need to attach one.
+   * Start a {@link Builder} pre-populated with the error code, localized display message and data
+   * of the given {@link ApplicationException}. Call {@link Builder#data(Object)} to replace the
+   * payload.
    *
    * @param applicationException the exception whose error info pre-fills the builder
-   * @param <T> the payload type the future response will carry
    * @return a builder seeded from the exception
    */
-  public static <T> GenericResponse.Builder<T> builder(ApplicationException applicationException) {
+  public static GenericResponse.Builder<Object> builder(ApplicationException applicationException) {
     var applicationError = applicationException.getApplicationError();
 
-    return new Builder<T>()
+    return new Builder<>()
         .errorCode(applicationError)
         .displayMessage(
-            LocalizationSupport.getParsedMessage(applicationError, applicationException.getArgs()));
+            LocalizationSupport.getParsedMessage(applicationError, applicationException.getArgs()))
+        .data(applicationException.getData());
   }
 
   /**

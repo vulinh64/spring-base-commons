@@ -5,10 +5,10 @@ import java.util.Collection;
 import java.util.function.BinaryOperator;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.query.EscapeCharacter;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 
 /** A utility class for building JPA Specifications. */
 public class SpecificationBuilder {

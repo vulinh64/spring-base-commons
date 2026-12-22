@@ -4,7 +4,7 @@ import com.vulinh.utils.springcron.CronInput;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Record representing the input for a Spring cron expression, including second, minute, hour, day,
