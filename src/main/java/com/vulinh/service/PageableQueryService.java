@@ -3,11 +3,11 @@ package com.vulinh.service;
 import com.querydsl.core.types.Predicate;
 import com.vulinh.data.base.AbstractEntity;
 import com.vulinh.utils.PredicateBuilder;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.querydsl.ListQuerydslPredicateExecutor;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 
 /**
  * A generic service interface for handling paginated queries using QueryDSL.
@@ -29,8 +29,7 @@ public interface PageableQueryService<E extends AbstractEntity<?>, D, S> {
    * @param entity The non-null entity to convert.
    * @return The non-null DTO representation of the entity.
    */
-  @NonNull
-  D toDto(@NonNull E entity);
+  @NonNull D toDto(@NonNull E entity);
 
   /**
    * Builds a QueryDSL {@link Predicate} from the given search criteria object. Implementations can
@@ -41,16 +40,14 @@ public interface PageableQueryService<E extends AbstractEntity<?>, D, S> {
    * @param searchCriteria – The non-null object containing search parameters.
    * @return A Predicate for filtering, or null if no specific filtering is needed.
    */
-  @Nullable
-  Predicate buildSearchPredicate(@NonNull S searchCriteria);
+  @Nullable Predicate buildSearchPredicate(@NonNull S searchCriteria);
 
   /**
    * Provides the repository instance that supports QueryDSL predicate execution.
    *
    * @return The non-null {@link ListQuerydslPredicateExecutor} instance for the entity E.
    */
-  @NonNull
-  ListQuerydslPredicateExecutor<E> getRepository();
+  @NonNull ListQuerydslPredicateExecutor<E> getRepository();
 
   @NonNull
   default Page<D> search(@NonNull S searchCriteria, @NonNull Pageable pageable) {

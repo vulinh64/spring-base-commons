@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Builder for {@link ValidatorChain}
@@ -43,7 +43,7 @@ public class ValidatorChainBuilder<T> {
    * @return the current ValidatorChainBuilder instance
    */
   @SafeVarargs
-  public final ValidatorChainBuilder<T> add(@Nullable ValidatorStep<T>... steps) {
+  public final ValidatorChainBuilder<T> add(@Nullable ValidatorStep<T> @Nullable ... steps) {
     return add(steps == null ? List.of() : Arrays.asList(steps));
   }
 

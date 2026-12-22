@@ -1,7 +1,7 @@
 package com.vulinh.utils.intersectedrange;
 
 import java.util.*;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.util.CollectionUtils;
 
 /** Utility class for merging intersected ranges. */

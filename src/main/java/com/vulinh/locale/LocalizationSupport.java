@@ -6,10 +6,10 @@ import java.util.*;
 import java.util.ResourceBundle.Control;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.lang.NonNull;
 
 /**
  * Utility for resolving and interpolating localized messages from {@link ResourceBundle resource

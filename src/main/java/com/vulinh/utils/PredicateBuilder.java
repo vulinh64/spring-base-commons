@@ -8,9 +8,9 @@ import com.querydsl.core.types.dsl.*;
 import java.util.function.BiFunction;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.query.EscapeCharacter;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 
 /** A utility class for building QueryDSL Predicates. */
 public class PredicateBuilder {
@@ -70,7 +70,7 @@ public class PredicateBuilder {
    * @return The combined predicate
    */
   public static Predicate and(
-      @Nullable Predicate firstPredicate, @Nullable Predicate... predicates) {
+      @Nullable Predicate firstPredicate, @Nullable Predicate @Nullable ... predicates) {
     return combinePredicates(BooleanBuilder::and, firstPredicate, predicates);
   }
 
@@ -82,7 +82,7 @@ public class PredicateBuilder {
    * @return The combined predicate
    */
   public static Predicate or(
-      @Nullable Predicate firstPredicate, @Nullable Predicate... predicates) {
+      @Nullable Predicate firstPredicate, @Nullable Predicate @Nullable ... predicates) {
     return combinePredicates(BooleanBuilder::or, firstPredicate, predicates);
   }
 
@@ -108,7 +108,7 @@ public class PredicateBuilder {
   static Predicate combinePredicates(
       @NonNull BiFunction<BooleanBuilder, Predicate, Predicate> combiner,
       @Nullable Predicate firstPredicate,
-      @Nullable Predicate... otherPredicates) {
+      @Nullable Predicate @Nullable ... otherPredicates) {
     var builder = new BooleanBuilder(firstPredicate);
 
     if (ArrayUtils.isNotEmpty(otherPredicates)) {

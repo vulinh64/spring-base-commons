@@ -2,8 +2,8 @@ package com.vulinh.utils.validator;
 
 import java.util.function.Predicate;
 import org.apache.commons.lang3.ArrayUtils;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A single, reusable validation rule for objects of type {@code T}.
@@ -44,8 +44,7 @@ public interface ValidatorStep<T> {
    *
    * @return a non-null {@link Predicate} to evaluate inputs of type {@code T}
    */
-  @NonNull
-  Predicate<T> getPredicate();
+  @NonNull Predicate<T> getPredicate();
 
   /**
    * The error descriptor used when {@link #getPredicate()} evaluates to {@code false}.
@@ -53,8 +52,7 @@ public interface ValidatorStep<T> {
    *
    * @return a non-null {@link ApplicationError}
    */
-  @NonNull
-  ApplicationError getApplicationError();
+  @NonNull ApplicationError getApplicationError();
 
   /**
    * Optional positional arguments to be used when rendering the {@link ApplicationError} (for
@@ -63,8 +61,7 @@ public interface ValidatorStep<T> {
    *
    * @return the argument array
    */
-  @Nullable
-  default Object[] getArgs() {
+  default Object @Nullable [] getArgs() {
     return ArrayUtils.EMPTY_OBJECT_ARRAY;
   }
 
@@ -75,6 +72,5 @@ public interface ValidatorStep<T> {
    * @return the message to use when throwing/logging on failure; may be {@code null} if not
    *     applicable
    */
-  @NonNull
-  String getExceptionMessage();
+  @NonNull String getExceptionMessage();
 }
