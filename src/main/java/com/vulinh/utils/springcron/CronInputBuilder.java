@@ -6,7 +6,7 @@ package com.vulinh.utils.springcron;
  * @param <P> the cron part expression type
  * @param <C> the cron input type
  */
-public interface CronInputBuilder<P extends PartExpression, C extends CronInput<? super P>> {
+public interface CronInputBuilder<P extends PartExpression, C extends CronInput<P>> {
 
   /**
    * Initialize the expression.

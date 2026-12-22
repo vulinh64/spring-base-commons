@@ -18,25 +18,27 @@ import java.util.stream.Collectors;
 /** Utility class providing common functions for generating cron expressions. */
 class Generators {
 
+  public static final String ASTERISK = "*";
+
   private Generators() {}
 
   /**
    * Generates a cron expression representing "every" occurrence.
    *
-   * @return A function that takes any input and returns the string "*".
+   * @return A function that takes any input and returns the string {@link Generators#ASTERISK}.
    * @param <T> The type of the input parameter (not used).
    */
   static <T> Function<T, String> every() {
-    return ignored -> "*";
+    return ignored -> ASTERISK;
   }
 
   /**
    * Generates a cron expression representing "no specific value" or "don't care".
    *
-   * @return A function that takes a list of integers and returns the string "0".
+   * @return A function that takes any input and returns the string "0".
    * @param <T> The type of the input parameter (not used).
    */
-  static <T> Function<List<T>, String> noCare() {
+  static <T> Function<T, String> noCare() {
     return ignored -> "0";
   }
 
@@ -98,19 +100,6 @@ class Generators {
   }
 
   /**
-   * Creates a string representation of a single interval using the provided {@code
-   * toTextTransformer}.
-   *
-   * @param toTextTransformer Function to transform integer values to strings.
-   * @param interval The interval object containing start and end values.
-   * @return String representation of the interval in the format "e1-e2".
-   */
-  static String createSingleInterval(IntFunction<String> toTextTransformer, Interval interval) {
-    return CommonUtils.FROM_TO.formatted(
-        toTextTransformer.apply(interval.start()), toTextTransformer.apply(interval.end()));
-  }
-
-  /**
    * Generate expression for circular month ranges.
    *
    * @param rawList list of integers representing month ranges
@@ -131,7 +120,21 @@ class Generators {
         rawList, day -> day == 0 ? DayOfWeek.SUNDAY : DayOfWeek.of(day), CircularDayOfWeek::of);
   }
 
-  static <T extends Comparable<? super T>> String toMultipleCircularRanges(
+  /**
+   * Creates a string representation of a single interval using the provided {@code
+   * toTextTransformer}.
+   *
+   * @param toTextTransformer Function to transform integer values to strings.
+   * @param interval The interval object containing start and end values.
+   * @return String representation of the interval in the format "e1-e2".
+   */
+  private static String createSingleInterval(
+      IntFunction<String> toTextTransformer, Interval interval) {
+    return CommonUtils.FROM_TO.formatted(
+        toTextTransformer.apply(interval.start()), toTextTransformer.apply(interval.end()));
+  }
+
+  private static <T extends Comparable<? super T>> String toMultipleCircularRanges(
       List<Integer> rawList,
       IntFunction<? extends T> fromIntToValueMapper,
       BiFunction<? super T, ? super T, ? extends CircularRange<T>> toCircularRangeMapper) {
@@ -145,7 +148,20 @@ class Generators {
     }
 
     return CircularRangeMerger.mergeCircularRanges(segments).stream()
-        .map(TransformedSegment::toRangeRepresent)
+        .map(Generators::toCronRange)
         .collect(Collectors.joining(CommonUtils.COMMA));
+  }
+
+  /**
+   * Formats a merged circular segment as a cron range: "*" when it covers the whole cycle,
+   * otherwise "start-end".
+   *
+   * @param segment The merged segment.
+   * @return The cron range expression.
+   */
+  private static String toCronRange(TransformedSegment segment) {
+    return segment.isFullRange()
+        ? ASTERISK
+        : CommonUtils.FROM_TO.formatted(segment.start(), segment.end());
   }
 }

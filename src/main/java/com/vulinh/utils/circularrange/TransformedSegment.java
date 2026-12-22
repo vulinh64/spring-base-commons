@@ -1,7 +1,5 @@
 package com.vulinh.utils.circularrange;
 
-import com.vulinh.utils.CommonUtils;
-
 /**
  * Represents a segment of a circular range with string boundaries.
  *
@@ -51,9 +49,5 @@ public record TransformedSegment(String start, String end, boolean isFullRange) 
         transformer.apply(first),
         transformer.apply(second),
         first.equals(sortedElements.getFirst()) && second.equals(sortedElements.getLast()));
-  }
-
-  public String toRangeRepresent() {
-    return isFullRange ? "*" : CommonUtils.FROM_TO.formatted(start, end);
   }
 }

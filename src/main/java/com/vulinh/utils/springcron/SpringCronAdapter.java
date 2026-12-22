@@ -6,7 +6,7 @@ import java.time.DayOfWeek;
 import java.time.Month;
 import java.util.Arrays;
 import java.util.function.ToIntFunction;
-import java.util.stream.Stream;
+import java.util.stream.IntStream;
 
 /** Convenient methods to easily convert to Spring Cron input objects. */
 public class SpringCronAdapter {
@@ -14,16 +14,15 @@ public class SpringCronAdapter {
   private SpringCronAdapter() {}
 
   public static SecondMinuteCronInput everyNSecondsMinutes(int n) {
-    return everyN(SecondMinuteExpression.EVERY_N, SecondMinuteCronInput.builder(), n);
+    return build(SecondMinuteExpression.EVERY_N, SecondMinuteCronInput.builder(), n);
   }
 
   public static SecondMinuteCronInput betweenSecondsMinutes(int from, int to) {
-    return between(SecondMinuteExpression.BETWEEN, SecondMinuteCronInput.builder(), from, to);
+    return build(SecondMinuteExpression.BETWEEN, SecondMinuteCronInput.builder(), from, to);
   }
 
   public static SecondMinuteCronInput specificSecondsMinutes(int... values) {
-    return specificValues(
-        SecondMinuteExpression.SPECIFIC_VALUES, SecondMinuteCronInput.builder(), values);
+    return build(SecondMinuteExpression.SPECIFIC_VALUES, SecondMinuteCronInput.builder(), values);
   }
 
   public static SecondMinuteCronInput specificSecondMinuteIntervals(Interval... intervals) {
@@ -35,15 +34,15 @@ public class SpringCronAdapter {
   }
 
   public static HourCronInput everyNHours(int n) {
-    return SpringCronAdapter.everyN(HourExpression.EVERY_N_HOUR, HourCronInput.builder(), n);
+    return build(HourExpression.EVERY_N_HOUR, HourCronInput.builder(), n);
   }
 
   public static HourCronInput betweenHours(int from, int to) {
-    return between(HourExpression.BETWEEN_HOURS, HourCronInput.builder(), from, to);
+    return build(HourExpression.BETWEEN_HOURS, HourCronInput.builder(), from, to);
   }
 
   public static HourCronInput specificHours(int... hours) {
-    return specificValues(HourExpression.SPECIFIC_HOURS, HourCronInput.builder(), hours);
+    return build(HourExpression.SPECIFIC_HOURS, HourCronInput.builder(), hours);
   }
 
   public static HourCronInput specificHourRanges(Interval... intervals) {
@@ -55,15 +54,15 @@ public class SpringCronAdapter {
   }
 
   public static DayCronInput everyNDays(int n) {
-    return everyN(DayExpression.EVERY_N_DAY, DayCronInput.builder(), n);
+    return build(DayExpression.EVERY_N_DAY, DayCronInput.builder(), n);
   }
 
   public static DayCronInput betweenDays(int from, int to) {
-    return between(DayExpression.BETWEEN_DAYS, DayCronInput.builder(), from, to);
+    return build(DayExpression.BETWEEN_DAYS, DayCronInput.builder(), from, to);
   }
 
   public static DayCronInput specificDays(int... days) {
-    return specificValues(DayExpression.SPECIFIC_DAYS, DayCronInput.builder(), days);
+    return build(DayExpression.SPECIFIC_DAYS, DayCronInput.builder(), days);
   }
 
   public static DayCronInput specificDayRanges(Interval... intervals) {
@@ -75,20 +74,20 @@ public class SpringCronAdapter {
   }
 
   public static DayCronInput nToLastDayOfMonth(int n) {
-    return DayCronInput.builder().expression(DayExpression.N_TO_LAST_DAY).arguments(n).build();
+    return build(DayExpression.N_TO_LAST_DAY, DayCronInput.builder(), n);
   }
 
   public static MonthCronInput everyNMonths(int n) {
-    return everyN(MonthExpression.EVERY_N_MONTH, MonthCronInput.builder(), n);
+    return build(MonthExpression.EVERY_N_MONTH, MonthCronInput.builder(), n);
   }
 
   public static MonthCronInput betweenMonths(Month from, Month to) {
-    return between(
+    return build(
         MonthExpression.BETWEEN_MONTHS, MonthCronInput.builder(), from.getValue(), to.getValue());
   }
 
   public static MonthCronInput specificMonths(Month... months) {
-    return specificValues(
+    return build(
         MonthExpression.SPECIFIC_MONTHS,
         MonthCronInput.builder(),
         toIntArray(Month::getValue, months));
@@ -103,11 +102,11 @@ public class SpringCronAdapter {
   }
 
   public static WeekDayCronInput everyNWeekDays(int n) {
-    return everyN(WeekDayExpression.EVERY_N_WEEK_DAY, WeekDayCronInput.builder(), n);
+    return build(WeekDayExpression.EVERY_N_WEEK_DAY, WeekDayCronInput.builder(), n);
   }
 
   public static WeekDayCronInput betweenWeekDays(DayOfWeek from, DayOfWeek to) {
-    return between(
+    return build(
         WeekDayExpression.BETWEEN_WEEK_DAYS,
         WeekDayCronInput.builder(),
         from.getValue(),
@@ -115,39 +114,24 @@ public class SpringCronAdapter {
   }
 
   public static WeekDayCronInput specificWeekDays(DayOfWeek... weekDays) {
-    return specificValues(
+    return build(
         WeekDayExpression.SPECIFIC_WEEK_DAYS,
         WeekDayCronInput.builder(),
         toIntArray(DayOfWeek::getValue, weekDays));
   }
 
   public static WeekDayCronInput nthOccurrence(DayOfWeek weekDay, int nth) {
-    return WeekDayCronInput.builder()
-        .expression(WeekDayExpression.NTH_OCCURRENCE)
-        .arguments(weekDay.getValue(), nth)
-        .build();
+    return build(
+        WeekDayExpression.NTH_OCCURRENCE, WeekDayCronInput.builder(), weekDay.getValue(), nth);
   }
 
   public static WeekDayCronInput lastWeekDayOfMonth(DayOfWeek weekDay) {
-    return WeekDayCronInput.builder()
-        .expression(WeekDayExpression.LAST_OF_MONTH)
-        .arguments(weekDay.getValue())
-        .build();
+    return build(WeekDayExpression.LAST_OF_MONTH, WeekDayCronInput.builder(), weekDay.getValue());
   }
 
-  private static <P extends PartExpression, C extends CronInput<P>> C everyN(
-      P expression, CronInputBuilder<P, C> builder, int arguments) {
+  private static <P extends PartExpression, C extends CronInput<P>> C build(
+      P expression, CronInputBuilder<P, C> builder, int... arguments) {
     return builder.expression(expression).arguments(arguments).build();
-  }
-
-  private static <P extends PartExpression, C extends CronInput<P>> C between(
-      P expression, CronInputBuilder<P, C> builder, int from, int to) {
-    return builder.expression(expression).arguments(from, to).build();
-  }
-
-  private static <P extends PartExpression, C extends CronInput<P>> C specificValues(
-      P expression, CronInputBuilder<P, C> builder, int... values) {
-    return builder.expression(expression).arguments(values).build();
   }
 
   private static <P extends PartExpression, C extends CronInput<P>> C specificIntervals(
@@ -155,19 +139,17 @@ public class SpringCronAdapter {
       CronInputBuilder<P, C> builder,
       IntervalType intervalType,
       Interval... intervals) {
-    return builder
-        .expression(expression)
-        .arguments(
-            Arrays.stream(intervals)
-                .map(s -> Interval.of(s.start(), s.end(), intervalType))
-                .flatMap(s -> Stream.of(s.start(), s.end()))
-                .mapToInt(Integer::intValue)
-                .toArray())
-        .build();
+    return build(
+        expression,
+        builder,
+        Arrays.stream(intervals)
+            .map(s -> Interval.of(s.start(), s.end(), intervalType))
+            .flatMapToInt(s -> IntStream.of(s.start(), s.end()))
+            .toArray());
   }
 
   @SafeVarargs
-  private static <T> int[] toIntArray(ToIntFunction<T> intMapper, T... values) {
+  private static <T> int[] toIntArray(ToIntFunction<? super T> intMapper, T... values) {
     return Arrays.stream(values).mapToInt(intMapper).toArray();
   }
 }
